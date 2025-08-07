@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infográfico: Projeto de Análise de Competidores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 500px;
+            }
+        }
+        .flowchart-node {
+            border: 2px solid #7a5195;
+            background-color: #ffffff;
+            color: #003f5c;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s;
+        }
+        .flowchart-node:hover {
+            transform: translateY(-5px);
+        }
+        .flowchart-arrow {
+            color: #7a5195;
+            font-size: 2rem;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="bg-[#003f5c] text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">Projeto de Análise de Competidores</h1>
+            <p class="text-lg text-gray-300">Um panorama visual do cronograma, tarefas e entregáveis do projeto.</p>
+        </header>
+
+        <main class="space-y-12">
+            
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold text-[#003f5c] mb-2">Duração Total</h3>
+                    <p class="text-4xl font-bold text-[#bc5090]">4 Semanas</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold text-[#003f5c] mb-2">Total de Tarefas</h3>
+                    <p class="text-4xl font-bold text-[#ff764a]">7 Tarefas Principais</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold text-[#003f5c] mb-2">Entregável Final</h3>
+                    <p class="text-4xl font-bold text-[#ffa600]">Apresentação</p>
+                </div>
+            </section>
+
+            <section class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-center text-[#003f5c] mb-2">Linha do Tempo do Projeto</h2>
+                <p class="text-center text-gray-600 mb-8">O gráfico de Gantt abaixo ilustra a duração e o sequenciamento de cada tarefa chave, desde a definição inicial até a reunião final.</p>
+                <div class="chart-container">
+                    <canvas id="ganttChart"></canvas>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="text-3xl font-bold text-center text-white mb-8">Ferramentas de IA para o Projeto</h2>
+                <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg text-center grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-center text-gray-600 mb-4">Utilize a IA para gerar um resumo do projeto, perfeito para relatórios ou e-mails de status.</p>
+                        <button id="summarizeProjectBtn" class="bg-[#bc5090] text-white px-6 py-3 rounded-lg font-bold shadow-md hover:bg-[#a64581] transition duration-200 w-full">
+                            Gerar Resumo do Projeto ✨
+                        </button>
+                        <div id="summaryOutput" class="mt-4 p-4 text-left border-l-4 border-[#bc5090] bg-gray-50 text-gray-700 hidden"></div>
+                    </div>
+                    <div>
+                        <p class="text-center text-gray-600 mb-4">Obtenha sugestões de melhoria para otimizar o fluxo de trabalho e o cronograma.</p>
+                        <button id="improveProjectBtn" class="bg-[#ff764a] text-white px-6 py-3 rounded-lg font-bold shadow-md hover:bg-[#e66c43] transition duration-200 w-full">
+                            Gerar Sugestões de Melhoria ✨
+                        </button>
+                        <div id="improvementOutput" class="mt-4 p-4 text-left border-l-4 border-[#ff764a] bg-gray-50 text-gray-700 hidden"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="text-3xl font-bold text-center text-white mb-8">Fluxograma do Processo</h2>
+                <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 flex-wrap">
+                    <div class="flowchart-node">Definir & Validar</div>
+                    <div class="flowchart-arrow">&rarr;</div>
+                    <div class="flowchart-node">Esboçar & Pesquisar</div>
+                    <div class="flowchart-arrow">&rarr;</div>
+                    <div class="flowchart-node">Preencher Slides</div>
+                    <div class="flowchart-arrow">&rarr;</div>
+                    <div class="flowchart-node">Reunião Final</div>
+                </div>
+                 <p class="text-center text-gray-300 mt-4">Este fluxo simplificado mostra a progressão lógica das etapas do projeto, da concepção à conclusão.</p>
+            </section>
+
+            <section>
+                <h2 class="text-3xl font-bold text-center text-white mb-8">Detalhamento das Tarefas e Entregáveis</h2>
+                <p class="text-center text-gray-300 mb-4">Use a IA para detalhar tarefas ou analisar riscos potenciais.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-[#7a5195] mb-2">Definir Competidores</h3>
+                        <p class="text-gray-600"><strong class="text-gray-800">Entregável:</strong> Lista de competidores.</p>
+                        <p class="text-gray-600"><strong class="text-gray-800">Duração:</strong> 3 dias</p>
+                        <div class="flex flex-col space-y-2 mt-4">
+                            <button class="bg-[#ff764a] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e66c43] transition duration-200 w-full" data-action="plan" data-task="Definir os principais competidores">
+                                Planejar Tarefa ✨
+                            </button>
+                            <button class="bg-[#ffa600] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e89900] transition duration-200 w-full" data-action="risk" data-task="Definir os principais competidores">
+                                Analisar Riscos ✨
+                            </button>
+                        </div>
+                        <div class="ai-output mt-4 p-2 text-left border-l-4 border-[#ff764a] bg-gray-50 text-gray-700 hidden"></div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-[#7a5195] mb-2">Validar Lista</h3>
+                        <p class="text-gray-600"><strong class="text-gray-800">Entregável:</strong> Lista final de competidores.</p>
+                        <p class="text-gray-600"><strong class="text-gray-800">Duração:</strong> 2 dias</p>
+                        <div class="flex flex-col space-y-2 mt-4">
+                            <button class="bg-[#ff764a] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e66c43] transition duration-200 w-full" data-action="plan" data-task="Validar a lista de competidores com o gerente">
+                                Planejar Tarefa ✨
+                            </button>
+                            <button class="bg-[#ffa600] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e89900] transition duration-200 w-full" data-action="risk" data-task="Validar a lista de competidores com o gerente">
+                                Analisar Riscos ✨
+                            </button>
+                        </div>
+                        <div class="ai-output mt-4 p-2 text-left border-l-4 border-[#ff764a] bg-gray-50 text-gray-700 hidden"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-[#bc5090] mb-2">Esboçar Perfil</h3>
+                        <p class="text-gray-600"><strong class="text-gray-800">Entregável:</strong> Template de cada competidor.</p>
+                        <p class="text-gray-600"><strong class="text-gray-800">Duração:</strong> 3 dias</p>
+                        <div class="flex flex-col space-y-2 mt-4">
+                            <button class="bg-[#ff764a] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e66c43] transition duration-200 w-full" data-action="plan" data-task="Esboçar perfil de cada competidor">
+                                Planejar Tarefa ✨
+                            </button>
+                            <button class="bg-[#ffa600] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e89900] transition duration-200 w-full" data-action="risk" data-task="Esboçar perfil de cada competidor">
+                                Analisar Riscos ✨
+                            </button>
+                        </div>
+                        <div class="ai-output mt-4 p-2 text-left border-l-4 border-[#ff764a] bg-gray-50 text-gray-700 hidden"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-[#bc5090] mb-2">Pesquisar Sites</h3>
+                        <p class="text-gray-600"><strong class="text-gray-800">Entregável:</strong> Principais informações sobre as empresas.</p>
+                        <p class="text-gray-600"><strong class="text-gray-800">Duração:</strong> 7 dias</p>
+                        <div class="flex flex-col space-y-2 mt-4">
+                            <button class="bg-[#ff764a] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e66c43] transition duration-200 w-full" data-action="plan" data-task="Pesquisar sites de cada competidor">
+                                Planejar Tarefa ✨
+                            </button>
+                            <button class="bg-[#ffa600] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e89900] transition duration-200 w-full" data-action="risk" data-task="Pesquisar sites de cada competidor">
+                                Analisar Riscos ✨
+                            </button>
+                        </div>
+                        <div class="ai-output mt-4 p-2 text-left border-l-4 border-[#ff764a] bg-gray-50 text-gray-700 hidden"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-[#ef5675] mb-2">Pesquisar Relatórios</h3>
+                        <p class="text-gray-600"><strong class="text-gray-800">Entregável:</strong> Informações financeiras e tendências.</p>
+                        <p class="text-gray-600"><strong class="text-gray-800">Duração:</strong> 7 dias</p>
+                        <div class="flex flex-col space-y-2 mt-4">
+                            <button class="bg-[#ff764a] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e66c43] transition duration-200 w-full" data-action="plan" data-task="Pesquisar relatórios de analistas e da indústria">
+                                Planejar Tarefa ✨
+                            </button>
+                            <button class="bg-[#ffa600] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e89900] transition duration-200 w-full" data-action="risk" data-task="Pesquisar relatórios de analistas e da indústria">
+                                Analisar Riscos ✨
+                            </button>
+                        </div>
+                        <div class="ai-output mt-4 p-2 text-left border-l-4 border-[#ff764a] bg-gray-50 text-gray-700 hidden"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-[#ff764a] mb-2">Preencher Slides</h3>
+                        <p class="text-gray-600"><strong class="text-gray-800">Entregável:</strong> Página completa por competidor.</p>
+                        <p class="text-gray-600"><strong class="text-gray-800">Duração:</strong> 7 dias</p>
+                        <div class="flex flex-col space-y-2 mt-4">
+                            <button class="bg-[#ff764a] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e66c43] transition duration-200 w-full" data-action="plan" data-task="Preencher slides dos competidores">
+                                Planejar Tarefa ✨
+                            </button>
+                            <button class="bg-[#ffa600] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#e89900] transition duration-200 w-full" data-action="risk" data-task="Preencher slides dos competidores">
+                                Analisar Riscos ✨
+                            </button>
+                        </div>
+                        <div class="ai-output mt-4 p-2 text-left border-l-4 border-[#ff764a] bg-gray-50 text-gray-700 hidden"></div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="text-center mt-12 pt-8 border-t border-gray-700">
+            <p class="text-gray-400">Infográfico gerado para o projeto de Samuel. Atualizado em 06 de Agosto de 2025.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const wrapLabel = (label) => {
+            const maxLength = 16;
+            if (label.length <= maxLength) {
+                return label;
+            }
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > maxLength) {
+                    lines.push(currentLine.trim());
+                    currentLine = '';
+                }
+                currentLine += word + ' ';
+            });
+            lines.push(currentLine.trim());
+            return lines;
+        };
+
+        const tasks = [
+            { name: 'Reunião final', start: '2025-09-04', end: '2025-09-04', color: '#ffa600' },
+            { name: 'Preencher slides dos competidores', start: '2025-08-28', end: '2025-09-03', color: '#ff764a' },
+            { name: 'Pesquisar relatórios de analistas e da indústria', start: '2025-08-21', end: '2025-08-27', color: '#ef5675' },
+            { name: 'Pesquisar sites de cada competidor', start: '2025-08-14', end: '2025-08-20', color: '#bc5090' },
+            { name: 'Esboçar perfil de cada competidor', start: '2025-08-11', end: '2025-08-13', color: '#7a5195' },
+            { name: 'Validar a lista de competidores com o gerente', start: '2025-08-09', end: '2025-08-10', color: '#374c80' },
+            { name: 'Definir os principais competidores', start: '2025-08-06', end: '2025-08-08', color: '#003f5c' }
+        ];
+
+        const ctx = document.getElementById('ganttChart').getContext('2d');
+        const ganttChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: tasks.map(task => wrapLabel(task.name)),
+                datasets: [{
+                    label: 'Duração da Tarefa',
+                    data: tasks.map(task => [task.start, task.end]),
+                    backgroundColor: tasks.map(task => task.color),
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8,
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'time',
+                        time: {
+                            unit: 'day',
+                            tooltipFormat: 'dd/MM/yyyy',
+                            displayFormats: {
+                                day: 'dd/MM'
+                            }
+                        },
+                        min: '2025-08-05',
+                        max: '2025-09-05',
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            color: '#333'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#333'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) {
+                                  return label.join(' ');
+                                } else {
+                                  return label;
+                                }
+                            },
+                            label: function(context) {
+                                const start = new Date(context.raw[0]);
+                                const end = new Date(context.raw[1]);
+                                const diffTime = Math.abs(end - start);
+                                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                                let label = `Duração: ${diffDays} dia(s)`;
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const callGeminiAPI = async (prompt) => {
+            let chatHistory = [];
+            chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+            const payload = { contents: chatHistory };
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    return result.candidates[0].content.parts[0].text;
+                } else {
+                    return "Erro ao gerar resposta. Tente novamente.";
+                }
+            } catch (error) {
+                console.error("Erro na chamada da API:", error);
+                return "Erro na chamada da API. Verifique a conexão.";
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const planTaskButtons = document.querySelectorAll('button[data-action="plan"]');
+            planTaskButtons.forEach(button => {
+                button.addEventListener('click', async (e) => {
+                    const taskName = e.target.dataset.task;
+                    const outputDiv = e.target.closest('.bg-white').querySelector('.ai-output');
+                    const originalText = e.target.textContent;
+
+                    e.target.disabled = true;
+                    e.target.textContent = 'Carregando...';
+                    outputDiv.textContent = '';
+                    outputDiv.classList.remove('hidden');
+
+                    const prompt = `Você é um especialista em gerenciamento de projetos. Dada a tarefa principal '${taskName}', que faz parte de um projeto de análise de competidores, detalhe-a em 5 a 7 sub-tarefas acionáveis. Responda apenas com a lista de sub-tarefas, usando um formato de lista.`;
+                    
+                    const response = await callGeminiAPI(prompt);
+                    outputDiv.innerHTML = response.replace(/\n/g, '<br>');
+
+                    e.target.disabled = false;
+                    e.target.textContent = originalText;
+                });
+            });
+
+            const riskAnalysisButtons = document.querySelectorAll('button[data-action="risk"]');
+            riskAnalysisButtons.forEach(button => {
+                button.addEventListener('click', async (e) => {
+                    const taskName = e.target.dataset.task;
+                    const outputDiv = e.target.closest('.bg-white').querySelector('.ai-output');
+                    const originalText = e.target.textContent;
+
+                    e.target.disabled = true;
+                    e.target.textContent = 'Carregando...';
+                    outputDiv.textContent = '';
+                    outputDiv.classList.remove('hidden');
+
+                    const prompt = `Você é um analista de riscos de projeto. Para a tarefa '${taskName}', que está no contexto de um projeto de análise de competidores, identifique 3 potenciais riscos e, para cada um, sugira uma estratégia de mitigação. Responda em formato de lista, com cada item contendo 'Risco:' e 'Mitigação:'.`;
+
+                    const response = await callGeminiAPI(prompt);
+                    outputDiv.innerHTML = response.replace(/\n/g, '<br>');
+
+                    e.target.disabled = false;
+                    e.target.textContent = originalText;
+                });
+            });
+
+            const summarizeProjectBtn = document.getElementById('summarizeProjectBtn');
+            const summaryOutput = document.getElementById('summaryOutput');
+            const improveProjectBtn = document.getElementById('improveProjectBtn');
+            const improvementOutput = document.getElementById('improvementOutput');
+
+            const taskNamesList = tasks.map(t => t.name).join(', ');
+
+            summarizeProjectBtn.addEventListener('click', async () => {
+                const originalText = summarizeProjectBtn.textContent;
+                
+                summarizeProjectBtn.disabled = true;
+                summarizeProjectBtn.textContent = 'Carregando...';
+                summaryOutput.textContent = '';
+                summaryOutput.classList.remove('hidden');
+
+                const prompt = `Você é um especialista em gerenciamento de projetos. Escreva um resumo profissional para um relatório de status sobre um projeto chamado 'Análise de Competidores'. O projeto inclui as seguintes tarefas: ${taskNamesList}. O resumo deve incluir o objetivo do projeto, o progresso alcançado, e os próximos passos. Responda apenas com o texto do resumo, sem saudações ou títulos.`;
+
+                const response = await callGeminiAPI(prompt);
+                summaryOutput.innerHTML = response.replace(/\n/g, '<br>');
+
+                summarizeProjectBtn.disabled = false;
+                summarizeProjectBtn.textContent = originalText;
+            });
+            
+            improveProjectBtn.addEventListener('click', async () => {
+                const originalText = improveProjectBtn.textContent;
+                
+                improveProjectBtn.disabled = true;
+                improveProjectBtn.textContent = 'Carregando...';
+                improvementOutput.textContent = '';
+                improvementOutput.classList.remove('hidden');
+
+                const prompt = `Você é um consultor de eficiência. Analise o projeto 'Análise de Competidores' com as seguintes tarefas e durações: ${JSON.stringify(tasks)}. Sugira 3 melhorias no fluxo de trabalho ou na alocação de tempo para otimizar o projeto, com uma breve explicação. Responda em formato de lista.`;
+
+                const response = await callGeminiAPI(prompt);
+                improvementOutput.innerHTML = response.replace(/\n/g, '<br>');
+
+                improveProjectBtn.disabled = false;
+                improveProjectBtn.textContent = originalText;
+            });
+        });
+    </script>
+</body>
+</html>
